@@ -200,6 +200,8 @@ def explain_fill(db, ranges, period, region_id, region_name, measure, notes):
     headline = (f"{region_name}: {LABELS[key].lower()} {verdict}: {before[key]}% to "
                 f"{now[key]}% ({change:+.2f} points), {prev_start}–{prev_end} "
                 f"vs {start}–{end}.")
+    if abs(change) < 1:  # assumption: under 1 point is a small change
+        headline += " This is a small change (under 1 point)."
 
     params = {"s": str(start), "e": str(end), "ps": str(prev_start),
               "pe": str(prev_end), "region": region_id}
