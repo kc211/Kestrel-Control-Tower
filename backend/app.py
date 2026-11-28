@@ -1,10 +1,15 @@
 """HTTP layer only. All metric logic lives in metrics.py."""
 from contextlib import asynccontextmanager, closing
-from typing import Literal
-
 from fastapi import FastAPI, Query
+from typing import Literal
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
 
 import metrics
+
+
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -42,3 +47,9 @@ def service(
         rows = metrics.service(db, start, end, group=group, region_id=region_id,
                                sort=sort, limit=limit)
     return {"period": period, "start": start, "end": end, "rows": rows}
+
+
+# Serve the built React app from the same server (after `npm run build`)
+DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="ui")
