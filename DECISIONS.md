@@ -32,6 +32,7 @@ Service came first: it is the first ask and its data is local.
 - 2,493 orders are dated after the outlet's closed date (not corrected).
 - 1,291 of 14,000 return rows exceed the line's delivered quantity; 900 quantities are negative.
 - Shared GST numbers, phones and coordinates suggest some duplicate outlets; not merged. City spellings are not normalised.
+- Orders from each of the 5 regions are served by all 8 warehouses (all dates, delivered and partial orders). Confirm this mapping; the region filter follows the order's region, not the warehouse's location.
 
 ## Next, with two more weeks
 Confirm the OTIF, delay and expiry rules with the client; finish the missing asks; resolve duplicate outlets; add authentication with server-enforced regions; add data quality checks to each load.
