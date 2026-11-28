@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ColdChain from "./ColdChain.jsx";
 import useApi from "./useApi.js";
+import Ask from "./Ask.jsx";
 
 const METRICS = [
   ["case_fill_pct", "Fill rate (cases)"],
@@ -41,7 +42,7 @@ export default function App() {
   const [group, setGroup] = useState("outlet");
   const [sort, setSort] = useState("case_fill_pct");
   const [tab, setTab] = useState("service");
-
+  
   const filters = `period=${period}` + (region ? `&region_id=${region}` : "");
   const meta = useApi("/api/meta");
   const total = useApi(`/api/service?${filters}`);
@@ -60,7 +61,7 @@ export default function App() {
       <main className="mx-auto max-w-6xl p-4">
                 <h1 className="text-2xl font-bold">Kestrel Control Tower</h1>
         <div className="mt-3 flex gap-2">
-          {[["service", "Service"], ["cold", "Cold chain"]].map(([id, text]) => (
+          {[["service", "Service"], ["cold", "Cold chain"],["ask", "Ask"]].map(([id, text]) => (
             <button key={id} onClick={() => setTab(id)}
               className={`rounded-md px-4 py-2 text-sm font-medium ${
                 tab === id ? "bg-slate-900 text-white" : "bg-white text-slate-600"}`}>
@@ -80,6 +81,7 @@ export default function App() {
             options={Object.entries(PERIODS)} />
         </div>
                 {tab === "cold" && <ColdChain filters={filters} />}
+                {tab === "ask" && <Ask region={region} />}
         {tab === "service" && (
           <>
         {error && (

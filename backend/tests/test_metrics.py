@@ -48,6 +48,9 @@ INSERT INTO returns_credit_notes VALUES
   (4,1,'2026-06-10',999,'RT06_COLD_CHAIN_BREACH','APPROVED'),
   (1,2,'2026-06-10',25,'RT06_COLD_CHAIN_BREACH','APPROVED');
 """
+FIXTURE += """
+ALTER TABLE order_lines ADD COLUMN short_reason_code DEFAULT 'SH01_STOCKOUT';
+"""
 
 
 class MetricsTest(unittest.TestCase):

@@ -5,7 +5,7 @@ from typing import Literal
 from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
-
+import ask
 import coldchain
 import metrics
 
@@ -60,6 +60,12 @@ def cold_chain(
         return {"start": start, "end": end,
                 **coldchain.report(db, start, end, region_id)}
 
+
+@app.get("/api/ask")
+def ask_question(q: str = Query(..., min_length=3, max_length=300),
+                 region_id: int | None = None):
+    with closing(metrics.connect()) as db:
+        return ask.answer(db, q, region_id)
 
 # Serve the built React app from the same server (after `npm run build`)
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"

@@ -32,6 +32,13 @@ WHERE o.order_status IN ('DELIVERED', 'PARTIAL')
   AND t.outlet_code NOT LIKE 'TST%';
 
 CREATE INDEX ix_fact_date ON fact_order(order_date);
+CREATE TABLE short_fact AS
+SELECT order_id, short_reason_code AS reason,
+  SUM((ordered_qty - delivered_qty)
+      * CASE qty_uom WHEN 'CASE' THEN case_pack_at_order ELSE 1 END) AS short_eaches
+FROM src.order_lines WHERE delivered_qty < ordered_qty
+GROUP BY order_id, short_reason_code;
+CREATE INDEX ix_short_order ON short_fact(order_id);
 CREATE TABLE regions AS SELECT region_id, region_name FROM src.regions;
 CREATE TABLE warehouses AS SELECT warehouse_id, warehouse_name FROM src.warehouses;
 CREATE TABLE routes AS SELECT route_id, route_code, route_name FROM src.routes;
