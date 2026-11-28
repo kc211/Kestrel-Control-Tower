@@ -1,11 +1,15 @@
 data/
 *.db
+build/
+audit*.txt
+
+# Python
 __pycache__/
 .venv/
+
+# Frontend
 node_modules/
+dist/
+
+# Secrets
 .env
-audit.txt
-audit2.txt
-audit3.txt
-build/
-.venv/
