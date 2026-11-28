@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from backend import metrics
+import metrics
 
 FIXTURE = """
 CREATE TABLE orders(order_id, order_date, outlet_id, region_id, warehouse_id, route_id, order_status);

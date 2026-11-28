@@ -8,3 +8,4 @@ audit.txt
 audit2.txt
 audit3.txt
 build/
+.venv/
