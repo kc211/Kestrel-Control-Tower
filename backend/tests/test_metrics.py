@@ -25,6 +25,29 @@ INSERT INTO order_lines VALUES (1,10,9,'CASE',10), (1,100,100,'EACH',20), (2,10,
 INSERT INTO deliveries VALUES (1,10), (2,150), (4,0);
 """
 
+FIXTURE += """
+ALTER TABLE warehouses ADD COLUMN region_id DEFAULT 1;
+ALTER TABLE order_lines ADD COLUMN product_id DEFAULT 1;
+UPDATE order_lines SET product_id = 2 WHERE order_id = 2;
+ALTER TABLE deliveries ADD COLUMN temperature_excursion_flag DEFAULT 1;
+CREATE TABLE products(product_id, sku_code, product_name, category, is_chilled);
+INSERT INTO products VALUES (1,'S1','Milk','Dairy',1), (2,'S2','Rice','Staples',0);
+CREATE TABLE inventory_snapshots(snapshot_date, warehouse_id, product_id, batch_id,
+  on_hand_cases, expiry_date);
+INSERT INTO inventory_snapshots VALUES
+  ('2026-05-25',1,1,'OLD',99,'2026-05-28'), ('2026-06-01',1,1,'A',10,'2026-06-05'),
+  ('2026-06-01',1,1,'B',3,'2026-05-30'), ('2026-06-01',1,1,'C',50,'2026-07-15'),
+  ('2026-06-08',1,1,'FUTURE',77,'2026-06-10');
+CREATE TABLE returns_credit_notes(order_id, product_id, return_date,
+  credit_note_value_inr, return_reason_code, status);
+INSERT INTO returns_credit_notes VALUES
+  (1,1,'2026-06-10',100,'RT06_COLD_CHAIN_BREACH','APPROVED'),
+  (1,1,'2026-06-10',40,'RT06_COLD_CHAIN_BREACH','PENDING'),
+  (1,1,'2026-06-10',7,'RT06_COLD_CHAIN_BREACH','REJECTED'),
+  (1,1,'2026-06-10',500,'RT04_QUALITY','APPROVED'),
+  (4,1,'2026-06-10',999,'RT06_COLD_CHAIN_BREACH','APPROVED');
+"""
+
 
 class MetricsTest(unittest.TestCase):
     def setUp(self):

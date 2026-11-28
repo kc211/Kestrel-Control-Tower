@@ -3,6 +3,7 @@ import os
 import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
+import coldchain
 
 SOURCE_DB = Path(os.getenv("KESTREL_DB", "data/kestrel_ops.db"))
 MART_DB = Path("build/mart.db")
@@ -64,7 +65,7 @@ def build_mart(source=SOURCE_DB, mart=MART_DB):
     db = sqlite3.connect(tmp.as_uri(), uri=True)
     try:
         db.execute("ATTACH DATABASE ? AS src", (f"{source.as_uri()}?mode=ro",))
-        db.executescript(BUILD_SQL)
+        db.executescript(BUILD_SQL + coldchain.BUILD_SQL)
         db.commit()
     finally:
         db.close()

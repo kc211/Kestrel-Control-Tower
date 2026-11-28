@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 
+import coldchain
 import metrics
 
 
@@ -47,6 +48,17 @@ def service(
         rows = metrics.service(db, start, end, group=group, region_id=region_id,
                                sort=sort, limit=limit)
     return {"period": period, "start": start, "end": end, "rows": rows}
+
+
+@app.get("/api/coldchain")
+def cold_chain(
+    period: Literal["q1", "last_quarter", "last_month", "last_week", "prior_week"] = "q1",
+    region_id: int | None = None,
+):
+    with closing(metrics.connect()) as db:
+        start, end = metrics.periods(metrics.anchor_date(db))[period]
+        return {"start": start, "end": end,
+                **coldchain.report(db, start, end, region_id)}
 
 
 # Serve the built React app from the same server (after `npm run build`)
