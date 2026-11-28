@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import ColdChain from "./ColdChain.jsx";
+import useApi from "./useApi.js";
 
 const METRICS = [
   ["case_fill_pct", "Fill rate (cases)"],
@@ -15,22 +17,6 @@ const PERIODS = {
   prior_week: "Previous 7 days",
 };
 const GROUPS = { outlet: "Outlets", route: "Routes", warehouse: "Warehouses", region: "Regions" };
-
-function useApi(url) {
-  const [state, setState] = useState({});
-  useEffect(() => {
-    let ignore = false; // drop replies for filters that are no longer selected
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
-      .then((data) => !ignore && setState({ url, data }))
-      .catch((err) => !ignore && setState({ url, error: err.message }));
-    return () => { ignore = true; };
-  }, [url]);
-  return state.url === url ? state : {}; // never show old data under new filters
-}
 
 function Select({ label, value, onChange, options }) {
   return (
@@ -54,6 +40,7 @@ export default function App() {
   const [period, setPeriod] = useState("q1");
   const [group, setGroup] = useState("outlet");
   const [sort, setSort] = useState("case_fill_pct");
+  const [tab, setTab] = useState("service");
 
   const filters = `period=${period}` + (region ? `&region_id=${region}` : "");
   const meta = useApi("/api/meta");
@@ -71,7 +58,16 @@ export default function App() {
    return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <main className="mx-auto max-w-6xl p-4">
-        <h1 className="text-2xl font-bold">Kestrel Control Tower: Service</h1>
+                <h1 className="text-2xl font-bold">Kestrel Control Tower</h1>
+        <div className="mt-3 flex gap-2">
+          {[["service", "Service"], ["cold", "Cold chain"]].map(([id, text]) => (
+            <button key={id} onClick={() => setTab(id)}
+              className={`rounded-md px-4 py-2 text-sm font-medium ${
+                tab === id ? "bg-slate-900 text-white" : "bg-white text-slate-600"}`}>
+              {text}
+            </button>
+          ))}
+        </div>
         <p className="text-sm text-slate-500">
           Data up to {meta.data?.anchor_date ?? "…"}. "Last" periods count back from this date.
         </p>
@@ -83,7 +79,9 @@ export default function App() {
           <Select label="Period" value={period} onChange={setPeriod}
             options={Object.entries(PERIODS)} />
         </div>
-
+                {tab === "cold" && <ColdChain filters={filters} />}
+        {tab === "service" && (
+          <>
         {error && (
           <p className="mt-4 text-red-700">{error}. Check that the backend is running.</p>
         )}
@@ -156,6 +154,8 @@ export default function App() {
           or less. In full: at least 90% of eaches (our assumption). OTIF: both.
           Outlet rankings include only active outlets.
         </p>
+                  </>
+        )}
       </main>
     </div>
   );

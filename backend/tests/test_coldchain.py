@@ -29,8 +29,9 @@ class ColdChainTest(unittest.TestCase):
                          {"chilled_deliveries": 1, "excursions": 1, "per_100": 100.0})
 
     def test_returns_split_by_status(self):
-        self.assertEqual(self.result["returns"],
-                         {"approved_inr": 100.0, "pending_inr": 40.0})
+        self.assertEqual(self.result["returns"], {
+            "approved_inr": 125.0, "pending_inr": 40.0,
+            "approved_non_chilled_inr": 25.0})
 
     def test_stock_uses_latest_snapshot_up_to_anchor(self):
         stock = self.result["stock"]

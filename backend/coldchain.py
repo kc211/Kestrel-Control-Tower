@@ -60,7 +60,9 @@ def report(db, start, end, region_id=None):
     returns = _rows(db, f"""
         SELECT
           ROUND(TOTAL(CASE WHEN status = 'APPROVED' THEN value END), 2) AS approved_inr,
-          ROUND(TOTAL(CASE WHEN status = 'PENDING' THEN value END), 2) AS pending_inr
+          ROUND(TOTAL(CASE WHEN status = 'PENDING' THEN value END), 2) AS pending_inr,
+          ROUND(TOTAL(CASE WHEN status = 'APPROVED' AND is_chilled = 0 THEN value END), 2)
+            AS approved_non_chilled_inr
         FROM cold_return
         WHERE return_date BETWEEN :start AND :end AND {REGION}""", p)[0]
     stock = _rows(db, f"""
